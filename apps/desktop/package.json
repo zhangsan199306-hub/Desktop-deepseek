@@ -1,0 +1,28 @@
+{
+  "name": "@deepseek-ai/dsh-desktop",
+  "description": "Electron desktop shell for the official Web UI, tray, and bundled local dsh web",
+  "version": "0.1.0-rc.5",
+  "private": true,
+  "type": "module",
+  "main": "./out/main/index.js",
+  "scripts": {
+    "dev": "electron-vite dev",
+    "build": "electron-vite build",
+    "preview": "electron-vite preview",
+    "stage-runtime": "node ./scripts/stage-runtime.mjs",
+    "pack": "pnpm run build && pnpm run stage-runtime && node ./scripts/pack.mjs --win",
+    "pack:win": "pnpm run build && pnpm run stage-runtime && node ./scripts/pack.mjs --win",
+    "typecheck": "tsc -p tsconfig.node.json --noEmit",
+    "test": "vitest run",
+    "test:gui": "node ./scripts/gui-smoke.mjs"
+  },
+  "devDependencies": {
+    "@types/node": "^22.0.0",
+    "electron": "^33.2.0",
+    "electron-builder": "^25.1.8",
+    "electron-vite": "^5.0.0",
+    "typescript": "^6.0.3",
+    "vite": "^6.0.0",
+    "vitest": "^4.1.8"
+  }
+}

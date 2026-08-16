@@ -167,15 +167,15 @@ describe.skipIf(!pwshAvailable())('SandboxPwshExecutor', () => {
 
   const RO: SandboxExecutionPolicy = { mode: 'read-only', workspaceRoot: '/ws' }
 
-  it('wraps the exact pwsh argv through ctx.sandbox with the per-call policy', async () => {
+  it('wraps the resolved PowerShell argv through ctx.sandbox with the per-call policy', async () => {
     const { executor, calls } = await setup()
     const result = await executor.run(executor.resolve({ command: 'echo wrapped', sandboxPolicy: RO }))
     expect(result.exitCode).toBe(0)
     expect(calls).toHaveLength(1)
     const call = calls[0]
     expect(call?.policy).toEqual(RO)
-    // The confined argv is the pwsh invocation, ready for a runner prefix.
-    expect(call?.argv[0]).toMatch(/pwsh(\.exe)?$/u)
+    // The confined argv is the resolved PowerShell invocation, ready for a runner prefix.
+    expect(call?.argv[0]).toBe(resolvePwshPath())
     expect(call?.argv).toContain('-NonInteractive')
     expect(call?.argv.at(-1)).toContain('echo wrapped')
     expect(result.sandbox).toEqual({ mode: 'read-only', denied: false, enforcement: 'full' })

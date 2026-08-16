@@ -1,0 +1,29 @@
+appId: ai.deepseek.dsh.desktop
+productName: DeepSeek Harness Desktop
+copyright: Copyright © DeepSeek AI
+directories:
+  output: release
+  buildResources: resources
+files:
+  - out/**/*
+  - package.json
+extraResources:
+  - from: resources/runtime
+    to: runtime
+    filter:
+      - '**/*'
+npmRebuild: false
+nodeGypRebuild: false
+publish: null
+win:
+  target:
+    - target: nsis
+      arch:
+        - x64
+  artifactName: ${productName}-${version}-win-${arch}-setup.${ext}
+nsis:
+  artifactName: ${productName}-${version}-win-${arch}-setup.${ext}
+  oneClick: false
+  allowToChangeInstallationDirectory: true
+  createDesktopShortcut: true
+  createStartMenuShortcut: true

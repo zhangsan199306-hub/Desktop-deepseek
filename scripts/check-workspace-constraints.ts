@@ -48,10 +48,10 @@ const repositoryUrl = 'git+https://github.com/deepseek-harness/deepseek-harness.
  */
 const publishedRepositoryUrl = 'git+https://github.com/deepseek-ai/deepseek-harness.git'
 /** Directories whose packages this repository publishes: one release member each. */
-const releaseMemberDirectory = /^(?:packages\/[^/]+\/[^/]+|apps\/[^/]+|vendor\/[^/]+)$/
+const releaseMemberDirectory = /^(?:packages\/[^/]+\/[^/]+|vendor\/[^/]+)$/
 
 const localArtifactDirs = new Set(['node_modules'])
-const appPackageFiles: Readonly<Record<string, readonly string[]>> = {
+const publishedAppPackageFiles: Readonly<Record<string, readonly string[]>> = {
   '@deepseek-ai/dsh': ['lib/*.js', 'config'],
   // The Web build emits sourcemaps for browser debugging; publishing them is
   // what the payload policy forbids, so the bundle ships without them.
@@ -226,6 +226,10 @@ function checkWorkspace({ dir, manifest }: WorkspaceManifest): string[] {
   const isPublicLandlockPackage = isLandlockPackageDir
     && manifest.name !== undefined
     && publicLandlockPackages.has(manifest.name)
+  const expectedPublishedAppFiles = dir.startsWith('apps/') && manifest.name !== undefined
+    ? publishedAppPackageFiles[manifest.name]
+    : undefined
+  const isPublishedApp = expectedPublishedAppFiles !== undefined
 
   if (isPublicLandlockPackage) {
     if (manifest.private === true) {
@@ -240,7 +244,7 @@ function checkWorkspace({ dir, manifest }: WorkspaceManifest): string[] {
       || manifest.repository.directory !== expectedDirectory) {
       errors.push(`${label}: published Landlock package repository must use ${repositoryUrl} with directory ${expectedDirectory} for trusted publishing`)
     }
-  } else if (releaseMemberDirectory.test(dir)) {
+  } else if (releaseMemberDirectory.test(dir) || isPublishedApp) {
     // Release members state that they are publishable: npm refuses a private
     // package, and the repository field is how a consumer finds the source of
     // the package it installed.
@@ -279,13 +283,9 @@ function checkWorkspace({ dir, manifest }: WorkspaceManifest): string[] {
     }
   }
 
-  if (dir.startsWith('apps/') && manifest.name?.startsWith('@deepseek-ai/')) {
-    const expectedFiles = appPackageFiles[manifest.name]
-    if (expectedFiles === undefined) {
-      errors.push(`${label}: app package has no publication files policy`)
-    } else if (!sameStringList(manifest.files, expectedFiles)) {
-      errors.push(`${label}: package.json files must be ${JSON.stringify(expectedFiles)}`)
-    }
+  if (expectedPublishedAppFiles !== undefined
+    && !sameStringList(manifest.files, expectedPublishedAppFiles)) {
+    errors.push(`${label}: package.json files must be ${JSON.stringify(expectedPublishedAppFiles)}`)
   }
 
   if (isLandlockPackageDir) {
